@@ -54,7 +54,6 @@ body {
 Use standard Unicode characters or HTML entities:
 
 ```html
-<p>Total: &#x20C1; 1,250.00</p>  <!-- ⃁ 1,250.00 (Saudi Riyal) -->
 <p>Total: &#x20C0; 4,500.00</p>  <!-- ⃀ 4,500.00 (Kyrgyzstani Som) -->
 <p>Total: &#x20B9; 999.00</p>    <!-- ₹ 999.00 (Indian Rupee) -->
 <p>Total: &euro; 49.00</p>       <!-- € 49.00 (Euro) -->
