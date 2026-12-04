@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invowell Currencies — Font Specimen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: "Invowell Currencies";
+      src:
+        url("./fonts/invowell-currency-symbols.woff2") format("woff2"),
+        url("./fonts/invowell-currency-symbols.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0024, U+00A2-00A5, U+0192, U+058F, U+060B, U+09F3, U+0E3F, U+17DB, U+20A1-20C1, U+FDFC;
+    }
+
+    :root {
+      --bg: #f5f8fa;
+      --surface: #ffffff;
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #0f1729;
+      --muted: #64748b;
+      --accent: #0ab4ff;
+    }
+
+    [data-theme="dark"] {
+      --bg: #09090b;
+      --surface: #131316;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Invowell Currencies", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 32px 24px 64px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .control-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    .samples {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .sample-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .sample-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .sample-amount {
+      font-size: 1.6rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .glyph-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .glyph-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .glyph {
+      font-family: "Invowell Currencies", sans-serif;
+      font-size: var(--glyph-size, 40px);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .iso {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .name {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .codepoint {
+      display: inline-block;
+      margin-top: 8px;
+      font-family: monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(128, 128, 128, 0.1);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="container">
+    <header>
+      <div>
+        <h1>Invowell Currencies</h1>
+        <p class="subtitle">35 dedicated Unicode currency glyphs in one 3.6 KB WOFF2 font — click any card to copy</p>
+      </div>
+      <div class="controls">
+        <label class="control-pill">
+          Size <input id="sizeRange" type="range" min="20" max="72" value="40" />
+          <span id="sizeVal">40px</span>
+        </label>
+        <button id="themeBtn" type="button">Light Mode</button>
+      </div>
+    </header>
+
+    <section class="samples">
+      <div class="sample-card">
+        <div class="sample-label">Saudi Riyal (SAR)</div>
+        <div class="sample-amount">&#x20C1; 12,450.00</div>
+      </div>
+      <div class="sample-card">
+        <div class="sample-label">Kyrgyzstani Som (KGS)</div>
+        <div class="sample-amount">&#x20C0; 48,900.00</div>
+      </div>
+      <div class="sample-card">
+        <div class="sample-label">Indian Rupee (INR)</div>
+        <div class="sample-amount">&#x20B9; 94,250.00</div>
+      </div>
+      <div class="sample-card">
+        <div class="sample-label">Turkish Lira (TRY)</div>
+        <div class="sample-amount">&#x20BA; 31,800.00</div>
+      </div>
+    </section>
+
+    <section id="grid" class="grid"></section>
+  </div>
+
+  <div id="toast" class="toast">Copied!</div>
+
+  <script>
+    const GLYPHS = [
+      ["$", "USD", "Dollar", 0x0024],
+      ["¢", "CENT", "Cent", 0x00A2],
+      ["£", "GBP", "Pound Sterling", 0x00A3],
+      ["¤", "CUR", "Generic Currency", 0x00A4],
+      ["¥", "JPY / CNY", "Yen / Yuan", 0x00A5],
+      ["ƒ", "AWG", "Florin / Guilder", 0x0192],
+      ["֏", "AMD", "Armenian Dram", 0x058F],
+      ["؋", "AFN", "Afghan Afghani", 0x060B],
+      ["৳", "BDT", "Bangladeshi Taka", 0x09F3],
+      ["฿", "THB", "Thai Baht", 0x0E3F],
+      ["៛", "KHR", "Cambodian Riel", 0x17DB],
+      ["₡", "CRC", "Costa Rican Colón", 0x20A1],
+      ["₣", "XPF", "Franc", 0x20A3],
+      ["₦", "NGN", "Nigerian Naira", 0x20A6],
+      ["₨", "PKR / NPR", "Rupee", 0x20A8],
+      ["₩", "KRW", "Korean Won", 0x20A9],
+      ["₪", "ILS", "New Shekel", 0x20AA],
+      ["₫", "VND", "Vietnamese Dong", 0x20AB],
+      ["€", "EUR", "Euro", 0x20AC],
+      ["₭", "LAK", "Lao Kip", 0x20AD],
+      ["₮", "MNT", "Mongolian Tögrög", 0x20AE],
+      ["₱", "PHP", "Philippine Peso", 0x20B1],
+      ["₲", "PYG", "Paraguayan Guaraní", 0x20B2],
+      ["₴", "UAH", "Ukrainian Hryvnia", 0x20B4],
+      ["₵", "GHS", "Ghanaian Cedi", 0x20B5],
+      ["₸", "KZT", "Kazakhstani Tenge", 0x20B8],
+      ["₹", "INR", "Indian Rupee", 0x20B9],
+      ["₺", "TRY", "Turkish Lira", 0x20BA],
+      ["₼", "AZN", "Azerbaijani Manat", 0x20BC],
+      ["₽", "RUB", "Russian Ruble", 0x20BD],
+      ["₾", "GEL", "Georgian Lari", 0x20BE],
+      ["₿", "BTC", "Bitcoin", 0x20BF],
+      ["⃀", "KGS", "Kyrgyzstani Som", 0x20C0],
+      ["⃁", "SAR", "Saudi Riyal", 0x20C1],
+      ["﷼", "IRR", "Iranian Rial", 0xFDFC],
+    ];
+
+    const grid = document.getElementById("grid");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    GLYPHS.forEach(([char, iso, name, cp]) => {
+      const hex = "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
+      const card = document.createElement("div");
+      card.className = "glyph-card";
+      card.innerHTML = `
+        <div class="glyph">${char}</div>
+        <div class="iso">${iso}</div>
+        <div class="name">${name}</div>
+        <div class="codepoint">${hex}</div>
+      `;
+      card.addEventListener("click", () => {
+        navigator.clipboard?.writeText(char);
+        toast.textContent = `Copied ${char} (${hex})`;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 1400);
+      });
+      grid.appendChild(card);
+    });
+
+    const sizeRange = document.getElementById("sizeRange");
+    const sizeVal = document.getElementById("sizeVal");
+    sizeRange.addEventListener("input", (e) => {
+      const px = `${e.target.value}px`;
+      document.documentElement.style.setProperty("--glyph-size", px);
+      sizeVal.textContent = px;
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.body.dataset.theme === "dark";
+      document.body.dataset.theme = isDark ? "light" : "dark";
+      themeBtn.textContent = isDark ? "Dark Mode" : "Light Mode";
+    });
+  </script>
+</body>
+</html>
