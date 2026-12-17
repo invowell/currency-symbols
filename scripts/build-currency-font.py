@@ -7,8 +7,9 @@ Usage:
   /usr/bin/python3 scripts/build-currency-font.py --extra-font path/to/new-symbol.ttf
 
 To add a new Unicode currency symbol in the future:
-  1. Add its Unicode code point to CURRENCY_CODEPOINTS below (e.g. 0x20C2).
-  2. If the glyph is not in your system Noto fonts, pass --extra-font path/to/font.ttf.
+  1. Add its Unicode code point to CURRENCY_CODEPOINTS below (e.g. 0x20C4).
+  2. If the glyph is not in your system Noto fonts, pass --extra-font path/to/font.ttf
+     or --svg 20C4=path/to/symbol.svg.
   3. Run this script to regenerate invowell-currency-symbols.{woff2,ttf}.
   4. Update `unicode-range` in css file, checkout the demo file
 """
@@ -18,13 +19,17 @@ import os
 import shutil
 import tempfile
 from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.svgLib.path import SVGPath
 from fontTools.ttLib import TTFont
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-OUT_DIR = os.path.join(ROOT_DIR, "src", "resources", "fonts")
+OUT_DIR = ROOT_DIR
+DEMO_FONTS_DIR = os.path.join(ROOT_DIR, "demo", "fonts")
 EXISTING_TTF = os.path.join(OUT_DIR, "invowell-currency-symbols.ttf")
 
 TARGET_UPM = 1000
@@ -65,6 +70,7 @@ CURRENCY_CODEPOINTS = sorted({
     0x20BF,  # ₿ Bitcoin
     0x20C0,  # ⃀ Kyrgyzstani Som
     0x20C1,  # ⃁ Saudi Riyal
+    0x20C4,  # ⃄ Omani Rial
     0xFDFC,  # ﷼ Rial
 })
 
@@ -93,6 +99,25 @@ def copy_scaled_glyph(glyph_set, src_glyph_name, scale):
     return tt_pen.glyph()
 
 
+def build_glyph_from_svg(svg_path, target_height=630.0, side_bearing=30):
+    svg = SVGPath(svg_path)
+    bp = BoundsPen(None)
+    svg.draw(bp)
+    x_min, y_min, x_max, y_max = bp.bounds
+    width, height = x_max - x_min, y_max - y_min
+    scale = target_height / float(height)
+    tx = -x_min * scale + side_bearing
+    ty = y_max * scale
+    tt_pen = TTGlyphPen(None)
+    cu2qu_pen = Cu2QuPen(tt_pen, max_err=1.0, reverse_direction=False)
+    transform_pen = TransformPen(cu2qu_pen, (scale, 0, 0, -scale, tx, ty))
+    svg.draw(transform_pen)
+    glyph = tt_pen.glyph()
+    glyph.recalcBounds(None)
+    advance = int(round(width * scale + 2 * side_bearing))
+    return glyph, (advance, int(round(glyph.xMin)))
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build invowell-currency-symbols.{woff2,ttf}")
     parser.add_argument(
@@ -101,7 +126,23 @@ def main():
         default=[],
         help="Additional TTF/OTF/WOFF2 font file(s) to search first for new/custom glyphs",
     )
+    parser.add_argument(
+        "--svg",
+        action="append",
+        default=[],
+        help="Import a glyph from an SVG file as HEX=PATH[:HEIGHT] (e.g. 20C4=omr.svg:630)",
+    )
     args = parser.parse_args()
+
+    svg_overrides = {}
+    for item in args.svg:
+        cp_hex, rest = item.split("=", 1)
+        if ":" in rest and rest.rsplit(":", 1)[1].replace(".", "", 1).isdigit():
+            svg_path, height_str = rest.rsplit(":", 1)
+            target_h = float(height_str)
+        else:
+            svg_path, target_h = rest, 630.0
+        svg_overrides[int(cp_hex, 16)] = (svg_path, target_h)
 
     os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -131,6 +172,16 @@ def main():
 
     try:
         for cp in CURRENCY_CODEPOINTS:
+            dst_gname = f"uni{cp:04X}"
+            if cp in svg_overrides:
+                svg_path, target_h = svg_overrides[cp]
+                glyph, metric = build_glyph_from_svg(svg_path, target_height=target_h)
+                glyphs[dst_gname] = glyph
+                metrics[dst_gname] = metric
+                glyph_order.append(dst_gname)
+                cmap[cp] = dst_gname
+                continue
+
             matched = None
             for path, tt, f_cmap, upm, gset in loaded_fonts:
                 if cp in f_cmap:
@@ -147,7 +198,6 @@ def main():
 
             _, tt, src_gname, upm, gset = matched
             scale = TARGET_UPM / float(upm)
-            dst_gname = f"uni{cp:04X}"
             glyphs[dst_gname] = copy_scaled_glyph(gset, src_gname, scale)
             adv, lsb = tt["hmtx"][src_gname]
             metrics[dst_gname] = (int(round(adv * scale)), int(round(lsb * scale)))
@@ -187,6 +237,10 @@ def main():
         fb.font.save(ttf_path)
         fb.font.flavor = "woff2"
         fb.font.save(woff2_path)
+
+        if os.path.isdir(DEMO_FONTS_DIR):
+            shutil.copy2(ttf_path, os.path.join(DEMO_FONTS_DIR, "invowell-currency-symbols.ttf"))
+            shutil.copy2(woff2_path, os.path.join(DEMO_FONTS_DIR, "invowell-currency-symbols.woff2"))
 
         print(f"Built {len(cmap)} currency glyphs successfully!")
         print(f"  TTF:   {os.path.getsize(ttf_path):,} bytes -> {ttf_path}")
